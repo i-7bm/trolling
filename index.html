@@ -492,7 +492,8 @@ body::before { background: var(--status-band); }
 </main>
 
 <footer class="wrap foot">
-  <p>Depths are worked out between the chart rows and hold only at the chart speed. 1 color = 10 m of metered line.</p>
+  <p>Results use the chart's own numbers: its meters in m mode and its feet in ft mode, worked out between rows. They hold only at the chart speed. 1 color = 10 m of metered line.</p>
+  <p>Two misprints on the Live Bait chart are corrected: lead 8 at 30 m is 6.9 m (22.5 ft, printed 9 m) and lead 16 at 110 m is 53.6 m (176 ft, printed 41 m).</p>
   <p>Everything runs on your phone. After the first open it works with no signal.</p>
   <p>Data: <a href="https://www.instagram.com/alrashed_trolling/" target="_blank" rel="noopener">@alrashed_trolling</a></p>
 </footer>
@@ -504,7 +505,8 @@ body::before { background: var(--status-band); }
   /* CALC-START */
   const FT = 0.3048; // metres in one foot
 
-  // Depth in FEET for each line-out row (metres). Columns follow `sizes`.
+  // Depth at each line-out row (m) exactly as printed on the charts:
+  // `ft` = the feet numbers, `m` = the meter numbers. Columns follow `sizes`.
   const METHODS = {
     live: {
       species: 'King Mackerel', speciesAr: 'كنعد',
@@ -527,6 +529,21 @@ body::before { background: var(--status-band); }
         [60.5, 66, 82.5, 93.5, 121, 148.5, 176],
         [66, 72, 90, 102, 132, 162, 192],
         [71.5, 78, 97.5, 110.5, 143, 175.5, 208]
+      ],
+      m: [
+        [1.6, 1.8, 2.3, 2.5, 3, 4, 5],
+        [3, 3.5, 4.5, 5, 7, 9, 10],
+        [5, 5.5, 6.9, 8, 10.5, 12.5, 14.5],     // lead 8 is misprinted 9 m; 22.5 ft = 6.9 m
+        [6.7, 7, 10, 10.5, 13.5, 16.5, 19.5],
+        [8, 9, 11.5, 13, 16.5, 20.5, 24.5],
+        [10, 11, 13, 15.5, 20, 24.5, 29],
+        [12, 13, 16, 18, 23.5, 29, 34],
+        [13.5, 14.5, 18, 21, 27, 33, 39],
+        [15, 16.5, 20.5, 23, 30, 37, 44],
+        [17, 18, 23, 26, 33.5, 41, 49],
+        [18.5, 20, 25, 28.5, 37, 45, 53.6],     // lead 16 is misprinted 41 m; 176 ft = 53.6 m
+        [20, 22, 27.5, 31, 40, 49, 58.5],
+        [22, 24, 30, 33.5, 43.5, 53.5, 63]
       ]
     },
     hammour: {
@@ -550,6 +567,21 @@ body::before { background: var(--status-band); }
         [44, 58, 58, 64],
         [44.5, 59, 61, 68],
         [45, 60, 64, 72]
+      ],
+      m: [
+        [4.5, 5.5, 5.5, 6],
+        [7.3, 7.6, 7.3, 8.2],
+        [8.8, 9.8, 9.4, 11],
+        [9.7, 11.6, 10, 12.8],
+        [11.3, 12.5, 12.5, 14.6],
+        [11.9, 14, 13.1, 15.2],
+        [12.2, 14.6, 14.6, 16.8],
+        [12.7, 15.5, 15.8, 18],
+        [13.1, 16.5, 16.2, 19.2],
+        [13.2, 17.1, 17, 19.4],
+        [13.4, 17.7, 17.7, 20],
+        [13.7, 18, 18.6, 20.7],                 // board 12 is hidden on the source image; 68 ft = 20.7 m
+        [13.8, 18.3, 19.5, 23]
       ]
     },
     spoon: {
@@ -573,6 +605,21 @@ body::before { background: var(--status-band); }
         [30, 39, 47, 58, 66, 70, 79],
         [31, 40, 49, 60, 70, 72, 83],
         [32, 42, 51, 64, 73, 76, 87]
+      ],
+      m: [
+        [4, 4, 5, 5.5, 6, 6.5, 7],
+        [5, 5.5, 6.5, 7.5, 8, 9, 9.5],
+        [6, 7, 8.5, 10, 10.5, 11.5, 13],
+        [6.5, 8, 10, 11.5, 13, 13.5, 14.5],
+        [7.5, 9, 11.5, 13, 14.5, 15.5, 16.5],
+        [8, 9.5, 12, 14, 16, 17, 17.5],
+        [8, 10, 13, 15, 17.5, 17.5, 20.5],
+        [8.5, 11, 14, 16, 18, 19.5, 22.5],
+        [9.5, 11.5, 14.5, 17.5, 20.5, 20.5, 23.5],
+        [10, 12, 15, 18, 21, 22, 25.5],
+        [10, 13, 15, 19, 21.5, 23, 26],
+        [10, 13, 16, 19.5, 23, 23.5, 27],
+        [10.5, 14, 16.5, 21, 24, 25, 28.5]
       ]
     }
   };
@@ -580,70 +627,77 @@ body::before { background: var(--status-band); }
   const AR_COLORS = ['', 'لون', 'لونين', 'ثلاثة ألوان', 'أربعة ألوان', 'خمسة ألوان', 'ستة ألوان', 'سبعة ألوان',
     'ثمانية ألوان', 'تسعة ألوان', 'عشرة ألوان', 'أحد عشر لون', 'اثنا عشر لون', 'ثلاثة عشر لون'];
 
-  // Depth column for one board/lead, with 0 m line = 0 depth in front.
-  function column(m, size) {
+  // Depth column for one board/lead in 'm' or 'ft', with 0 m line = 0 depth in front.
+  function column(m, size, unit) {
     const j = m.sizes.indexOf(size);
-    return [0].concat(m.ft.map(row => row[j]));
+    const table = unit === 'ft' ? m.ft : m.m;
+    return [0].concat(table.map(row => row[j]));
   }
 
-  // Target depth (ft) -> line out (m), linear between chart rows.
-  function lineForDepth(m, size, targetFt) {
-    if (!(targetFt > 0)) return null;
+  function otherUnit(unit) { return unit === 'ft' ? 'm' : 'ft'; }
+
+  // Target depth -> line out (m), linear between chart rows.
+  // Where the chart repeats a depth on several rows, the shortest line wins.
+  function lineForDepth(m, size, target, unit) {
+    if (!(target > 0)) return null;
     const L = [0].concat(m.rows);
-    const D = column(m, size);
-    if (targetFt > D[D.length - 1] + 1e-9) return { over: true };
+    const D = column(m, size, unit);
+    if (target > D[D.length - 1] + 1e-9) return { over: true };
     for (let i = 0; i < D.length - 1; i++) {
-      if (targetFt <= D[i + 1] + 1e-9) {
-        const t = (targetFt - D[i]) / (D[i + 1] - D[i]);
+      if (target <= D[i + 1] + 1e-9) {
+        const span = D[i + 1] - D[i];
+        const t = span > 0 ? Math.min(1, Math.max(0, (target - D[i]) / span)) : 1;
         return { line: L[i] + t * (L[i + 1] - L[i]) };
       }
     }
     return { over: true };
   }
 
-  // Line out (m) -> depth (ft), linear between chart rows.
-  function depthForLine(m, size, lineM) {
+  // Line out (m) -> depth in 'm' or 'ft', linear between chart rows.
+  function depthForLine(m, size, lineM, unit) {
     if (!(lineM > 0)) return null;
     const L = [0].concat(m.rows);
-    const D = column(m, size);
+    const D = column(m, size, unit);
     if (lineM > L[L.length - 1] + 1e-9) return { over: true };
     for (let i = 0; i < L.length - 1; i++) {
       if (lineM <= L[i + 1] + 1e-9) {
-        const t = (lineM - L[i]) / (L[i + 1] - L[i]);
-        return { ft: D[i] + t * (D[i + 1] - D[i]) };
+        const t = Math.min(1, (lineM - L[i]) / (L[i + 1] - L[i]));
+        return { depth: D[i] + t * (D[i + 1] - D[i]) };
       }
     }
     return { over: true };
   }
 
-  // One rod: whichever field was typed last drives the other.
-  function solve(m, rod) {
+  // One rod: whichever field was typed last drives the other. Depths are in `unit`,
+  // read from that unit's own chart numbers; `other` is the chart's depth in the other unit.
+  function solve(m, rod, unit) {
     const maxRow = m.rows[m.rows.length - 1];
     if (rod.driver === 'line') {
-      const r = depthForLine(m, rod.size, rod.lineM);
+      const r = depthForLine(m, rod.size, rod.lineM, unit);
       if (!r) return { kind: 'empty' };
       if (r.over) return { kind: 'too-long', maxRow };
-      return { kind: 'ok', line: rod.lineM, depthM: r.ft * FT };
+      const o = depthForLine(m, rod.size, rod.lineM, otherUnit(unit));
+      return { kind: 'ok', line: rod.lineM, depth: r.depth, other: o.depth };
     }
-    const targetFt = rod.depthM / FT;
-    const r = lineForDepth(m, rod.size, targetFt);
+    const r = lineForDepth(m, rod.size, rod.depth, unit);
     if (!r) return { kind: 'empty' };
     if (r.over) {
       let sug = null;
       for (const s of m.sizes) {
-        const rr = lineForDepth(m, s, targetFt);
+        const rr = lineForDepth(m, s, rod.depth, unit);
         if (rr && !rr.over) { sug = { size: s, line: rr.line }; break; }
       }
-      const col = column(m, rod.size);
-      return { kind: 'too-deep', maxFt: col[col.length - 1], maxRow, sug };
+      const col = column(m, rod.size, unit);
+      return { kind: 'too-deep', max: col[col.length - 1], maxRow, sug };
     }
-    return { kind: 'ok', line: r.line, depthM: rod.depthM };
+    const o = depthForLine(m, rod.size, r.line, otherUnit(unit));
+    return { kind: 'ok', line: r.line, depth: rod.depth, other: o.depth };
   }
 
   function round1(x) { return Math.round(x * 10) / 10; }
   function trim1(x) { const r = round1(x); return Number.isInteger(r) ? String(r) : r.toFixed(1); }
   function fixed1(x) { return round1(x).toFixed(1); }
-  function floor1(x) { const r = Math.floor(x * 10 + 1e-6) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1); }
+  function round4(x) { return Math.round(x * 1e4) / 1e4; }
 
   function splitColors(meters) {
     const total = round1(meters);
@@ -696,16 +750,16 @@ body::before { background: var(--status-band); }
       depthUnit: 'm',
       rods: {
         live: [
-          { size: 8, driver: 'depth', depthM: 10, lineM: null },
-          { size: 12, driver: 'line', depthM: null, lineM: 35 }
+          { size: 8, driver: 'depth', depth: 10, lineM: null },
+          { size: 12, driver: 'line', depth: null, lineM: 35 }
         ],
         hammour: [
-          { size: 10, driver: 'depth', depthM: 15, lineM: null },
-          { size: 12, driver: 'line', depthM: null, lineM: 40 }
+          { size: 10, driver: 'depth', depth: 15, lineM: null },
+          { size: 12, driver: 'line', depth: null, lineM: 40 }
         ],
         spoon: [
-          { size: 6, driver: 'depth', depthM: 6, lineM: null },
-          { size: 9, driver: 'line', depthM: null, lineM: 30 }
+          { size: 6, driver: 'depth', depth: 6, lineM: null },
+          { size: 9, driver: 'line', depth: null, lineM: 30 }
         ]
       }
     };
@@ -722,13 +776,15 @@ body::before { background: var(--status-band); }
       depthUnit: saved.depthUnit === 'ft' ? 'ft' : 'm',
       rods: {}
     };
+    // Earlier versions kept every depth in metres (depthM); now it is kept in the unit on screen.
+    const oldDepth = v => v == null ? null : round4(out.depthUnit === 'ft' ? v / FT : v);
     ORDER.forEach(k => {
       const m = METHODS[k];
       const list = saved.rods && Array.isArray(saved.rods[k]) ? saved.rods[k] : [];
       const clean = list.slice(0, MAX_RODS).filter(r => r && typeof r === 'object').map(r => ({
         size: m.sizes.indexOf(r.size) >= 0 ? r.size : m.sizes[0],
         driver: r.driver === 'line' ? 'line' : 'depth',
-        depthM: numOrNull(r.depthM),
+        depth: 'depth' in r ? numOrNull(r.depth) : oldDepth(numOrNull(r.depthM)),
         lineM: numOrNull(r.lineM)
       }));
       out.rods[k] = clean.length ? clean : d.rods[k];
@@ -746,8 +802,18 @@ body::before { background: var(--status-band); }
     rods: $('rods'), add: $('add-rod'), theme: $('theme-btn')
   };
 
-  function toUnit(m) { return state.depthUnit === 'ft' ? m / FT : m; }
-  function fromUnit(v) { return state.depthUnit === 'ft' ? v * FT : v; }
+  // Switching m/ft keeps every rod's line where it is and shows the chart's depth in the new unit.
+  function convertDepths(from, to) {
+    ORDER.forEach(k => {
+      const m = METHODS[k];
+      state.rods[k].forEach(rod => {
+        if (rod.driver !== 'depth' || !(rod.depth > 0)) return;
+        const r = lineForDepth(m, rod.size, rod.depth, from);
+        const d = r && !r.over ? depthForLine(m, rod.size, r.line, to) : null;
+        rod.depth = round4(d && !d.over ? d.depth : (to === 'ft' ? rod.depth / FT : rod.depth * FT));
+      });
+    });
+  }
 
   function renderTabs() {
     ui.tabs.querySelectorAll('[role="tab"]').forEach(b => {
@@ -852,7 +918,8 @@ body::before { background: var(--status-band); }
     const rod = state.rods[state.tab][i];
     const card = ui.rods.querySelector(`.rod[data-rod="${i}"]`);
     if (!card || !rod) return;
-    const res = solve(m, rod);
+    const unit = state.depthUnit;
+    const res = solve(m, rod, unit);
     const ok = res.kind === 'ok';
     const lineDriver = rod.driver === 'line';
     const lineField = card.querySelector('[data-field="line"]');
@@ -865,15 +932,13 @@ body::before { background: var(--status-band); }
     card.querySelector('.swap').classList.toggle('to-right', lineDriver);
 
     const typedLine = rod.lineM != null && rod.lineM > 0 ? rod.lineM : null;
-    const typedDepth = rod.depthM != null && rod.depthM > 0 ? rod.depthM : null;
     const lineShown = lineDriver ? typedLine : (ok ? Math.max(1, Math.round(res.line)) : null);
-    const depthShownM = lineDriver ? (ok ? res.depthM : null) : typedDepth;
 
     if (!(typing && lineDriver)) writeLine(card, lineDriver ? rod.lineM : lineShown, lineDriver);
     if (!(typing && !lineDriver)) {
       const d = card.querySelector('[data-in="d"]');
-      if (lineDriver) d.value = depthShownM == null ? '' : fixed1(toUnit(depthShownM));
-      else d.value = rod.depthM == null ? '' : trim1(toUnit(rod.depthM));
+      if (lineDriver) d.value = ok ? fixed1(res.depth) : '';
+      else d.value = rod.depth == null ? '' : trim1(rod.depth);
       d.placeholder = lineDriver ? '—' : '0';
     }
 
@@ -891,8 +956,7 @@ body::before { background: var(--status-band); }
     }
 
     const depthAlt = card.querySelector('[data-out="depth-alt"]');
-    depthAlt.textContent = depthShownM == null ? ''
-      : state.depthUnit === 'm' ? fixed1(depthShownM / FT) + ' ft' : fixed1(depthShownM) + ' m';
+    depthAlt.textContent = ok ? fixed1(res.other) + ' ' + otherUnit(unit) : '';
 
     const fill = lineShown == null ? 0 : lineShown;
     card.querySelectorAll('.cell i').forEach((node, k) => {
@@ -901,9 +965,9 @@ body::before { background: var(--status-band); }
 
     const note = card.querySelector('[data-out="note"]');
     if (res.kind === 'too-deep') {
-      const u = state.depthUnit;
-      const target = trim1(toUnit(rod.depthM));
-      const max = u === 'ft' ? floor1(res.maxFt) : floor1(res.maxFt * FT);
+      const u = unit;
+      const target = trim1(rod.depth);
+      const max = trim1(res.max);
       const noun = m.sizeNoun.toLowerCase();
       let html = `<p>${m.sizeNoun} ${rod.size} can't reach ${target} ${u}. It runs ${max} ${u} deep at most, with ${res.maxRow / 10} colors (${res.maxRow} m) out.</p>`;
       if (res.sug) {
@@ -956,7 +1020,11 @@ body::before { background: var(--status-band); }
     const b = e.target.closest('button[data-unit]');
     if (!b) return;
     const parts = b.dataset.unit.split(':');
-    if (parts[0] === 'line') state.lineUnit = parts[1]; else state.depthUnit = parts[1];
+    if (parts[0] === 'line') state.lineUnit = parts[1];
+    else if (parts[1] !== state.depthUnit) {
+      convertDepths(state.depthUnit, parts[1]);
+      state.depthUnit = parts[1];
+    }
     save();
     renderUnits();
     renderRods();
@@ -1004,7 +1072,7 @@ body::before { background: var(--status-band); }
     if (kind === 'd') {
       const v = parseNum(inp.value);
       rod.driver = 'depth';
-      rod.depthM = v == null ? null : fromUnit(v);
+      rod.depth = v;
     } else {
       rod.driver = 'line';
       if (kind === 'lm') {
@@ -1041,8 +1109,8 @@ body::before { background: var(--status-band); }
     if (rods.length >= MAX_RODS) return;
     const last = rods[rods.length - 1];
     rods.push(last
-      ? { size: last.size, driver: last.driver, depthM: last.depthM, lineM: last.lineM }
-      : { size: METHODS[state.tab].sizes[0], driver: 'depth', depthM: null, lineM: null });
+      ? { size: last.size, driver: last.driver, depth: last.depth, lineM: last.lineM }
+      : { size: METHODS[state.tab].sizes[0], driver: 'depth', depth: null, lineM: null });
     save();
     renderRods();
     const card = ui.rods.lastElementChild;
